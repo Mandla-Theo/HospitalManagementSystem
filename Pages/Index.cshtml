@@ -1,0 +1,175 @@
+﻿@page
+@{
+    ViewData["Title"] = "Home";
+}
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg navbar-dark shadow-sm" style="background: #0f4c81;">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="#">
+            <img src="@Url.Content("~/images/hospital-logo.png")" width="45" class="me-2" />
+            <span class="fw-semibold">SmartCare</span>
+        </a>
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav me-3">
+                <li class="nav-item"><a class="nav-link active" href="#">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Services</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+            </ul>
+
+            <!-- NAVBAR LOGIN + REGISTER -->
+            <a class="btn btn-outline-light me-2"
+               href="@Url.Page("/Account/SelectRole", new { area = "Identity" })">
+                Log In
+            </a>
+
+            <a class="btn btn-outline-light"
+               href="@Url.Page("/Account/Register", new { area = "Identity" })">
+                Register
+            </a>
+        </div>
+    </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero-section text-white d-flex align-items-center">
+    <div class="container text-center">
+        <h1 class="display-4 fw-bold mb-3">Smart Healthcare Management System</h1>
+        <p class="lead mb-4">
+            A secure and intelligent platform to manage patients, doctors, billing, and appointments seamlessly.
+        </p>
+
+        <!-- HERO BUTTONS -->
+        <a class="btn btn-primary btn-lg me-2"
+           href="@Url.Page("/Account/Register", new { area = "Identity" })">
+            Get Started
+        </a>
+
+        <a class="btn btn-outline-light btn-lg"
+           href="@Url.Page("/Account/SelectRole", new { area = "Identity" })">
+            Sign In
+        </a>
+    </div>
+</section>
+
+<!-- TRUST INDICATORS -->
+<section class="py-5 bg-white text-center border-bottom">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-3">
+                <h3 class="fw-bold text-primary">24/7</h3>
+                <p class="text-muted">System Availability</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="fw-bold text-primary">Secure</h3>
+                <p class="text-muted">Data Protection</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="fw-bold text-primary">AI-Driven</h3>
+                <p class="text-muted">Smart Insights</p>
+            </div>
+            <div class="col-md-3">
+                <h3 class="fw-bold text-primary">Efficient</h3>
+                <p class="text-muted">Hospital Workflow</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- FEATURES -->
+<section class="py-5" style="background:#f6f9fc;">
+    <div class="container">
+        <h2 class="text-center fw-bold mb-5">Platform Features</h2>
+        <div class="row g-4">
+
+            <div class="col-md-4">
+                <div class="card feature-card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold">Patient Management</h5>
+                        <p class="text-muted">
+                            Manage patient records, history, and treatments securely in one place.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold">Appointment Scheduling</h5>
+                        <p class="text-muted">
+                            Streamline booking and reduce waiting times with smart scheduling.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card feature-card border-0 shadow-sm h-100">
+                    <div class="card-body">
+                        <h5 class="fw-bold">Billing & Reports</h5>
+                        <p class="text-muted">
+                            Automated billing with financial insights for transparency.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="cta-section text-white text-center py-5">
+    <div class="container">
+        <h2 class="fw-bold mb-3">Transform Your Hospital Operations</h2>
+        <p class="mb-4">Join healthcare providers using SmartCare HMS to deliver better care.</p>
+
+        <a class="btn btn-light btn-lg"
+           href="@Url.Page("/Account/Register", new { area = "Identity" })">
+            Start Now
+        </a>
+    </div>
+</section>
+
+<style>
+    body {
+        background-color: #ffffff;
+    }
+
+    .hero-section {
+        height: 80vh;
+        background: linear-gradient(rgba(15,76,129,0.8), rgba(15,76,129,0.8)), url('https://images.unsplash.com/photo-1586773860418-d37222d8fce3') center/cover;
+    }
+
+    .feature-card {
+        border-radius: 12px;
+        transition: 0.3s;
+    }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+        }
+
+    .cta-section {
+        background: #0f4c81;
+    }
+
+    .btn-primary {
+        background-color: #1e88e5;
+        border: none;
+        padding: 12px 26px;
+        border-radius: 25px;
+    }
+
+    .btn-outline-light {
+        border-radius: 25px;
+        padding: 12px 26px;
+    }
+</style>

@@ -1,0 +1,208 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.AddPatientModel
+@{
+    ViewData["Title"] = "Add Patient";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <h2 class="fw-bold mb-4">Add New Patient</h2>
+
+    <div class="card p-4 shadow-sm">
+
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form method="post">
+            <div class="row g-3">
+
+                <!-- Full Name -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.FullName" class="form-label"></label>
+                    <input asp-for="Patient.FullName" class="form-control" />
+                    <span asp-validation-for="Patient.FullName" class="text-danger"></span>
+                </div>
+
+                <!-- Date of Birth -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.DateOfBirth" class="form-label">Date of Birth</label>
+                    <input asp-for="Patient.DateOfBirth" type="date" class="form-control" />
+                    <span asp-validation-for="Patient.DateOfBirth" class="text-danger"></span>
+                </div>
+
+                <!-- Gender -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.Gender" class="form-label"></label>
+                    <select asp-for="Patient.Gender" class="form-select">
+                        <option value="">Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+                    <span asp-validation-for="Patient.Gender" class="text-danger"></span>
+                </div>
+
+                <!-- Department — ADDED -->
+                <div class="col-md-6">
+                    <label class="form-label">Department</label>
+                    <select asp-for="Patient.DepartmentId" class="form-select">
+                        <option value="">Select Department</option>
+                        @foreach (var dept in Model.Departments)
+                        {
+                            <option value="@dept.Id">@dept.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Patient.DepartmentId" class="text-danger"></span>
+                </div>
+
+                <!-- Condition -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.Condition" class="form-label"></label>
+
+                    <select asp-for="Patient.Condition" class="form-select">
+                        <option value="">Select Condition</option>
+
+                        <!-- 🔴 EMERGENCY CONDITIONS -->
+                        <optgroup label="🔴 Emergency Conditions (Critical)">
+                            <option>Cardiac Arrest</option>
+                            <option>Heart Attack (Myocardial Infarction)</option>
+                            <option>Severe Chest Pain (Angina)</option>
+                            <option>Stroke (CVA)</option>
+                            <option>Seizures (Uncontrolled)</option>
+                            <option>Respiratory Failure</option>
+                            <option>Severe Asthma Attack</option>
+                            <option>Choking / Airway Obstruction</option>
+                            <option>Severe Bleeding</option>
+                            <option>Internal Bleeding</option>
+                            <option>Shock</option>
+                            <option>Severe Burns (2nd/3rd Degree)</option>
+                            <option>Head Injury (Severe Trauma)</option>
+                            <option>Multiple Fractures</option>
+                            <option>Spinal Injury</option>
+                            <option>Sepsis</option>
+                            <option>Eclampsia / Obstetric Emergency</option>
+                        </optgroup>
+
+                        <!-- 🟡 URGENT / SERIOUS CONDITIONS -->
+                        <optgroup label="🟡 Urgent / Serious Conditions">
+                            <option>Fracture</option>
+                            <option>Pneumonia</option>
+                            <option>Asthma (Mild/Moderate)</option>
+                            <option>Hypertension (High Blood Pressure)</option>
+                            <option>Diabetes Complications</option>
+                            <option>Kidney Infection</option>
+                            <option>Severe Dehydration</option>
+                            <option>Abdominal Pain (Severe)</option>
+                            <option>Urinary Tract Infection</option>
+                        </optgroup>
+
+                        <!-- 🟢 GENERAL / NON-EMERGENCY -->
+                        <optgroup label="🟢 General / Non-Emergency Conditions">
+                            <option>General Checkup</option>
+                            <option>Flu / Cold</option>
+                            <option>Headache</option>
+                            <option>Minor Injury</option>
+                            <option>Back Pain</option>
+                            <option>Pregnancy (Normal)</option>
+                            <option>Routine Follow-up</option>
+                            <option>Vaccination</option>
+                        </optgroup>
+
+                        <!-- 🟣 OTHER / SPECIAL CASES -->
+                        <optgroup label="🟣 Other Conditions">
+                            <option>Mental Health Concern</option>
+                            <option>Skin Condition</option>
+                            <option>Allergic Reaction</option>
+                            <option>Unknown / Undiagnosed</option>
+                        </optgroup>
+
+                    </select>
+
+                    <span asp-validation-for="Patient.Condition" class="text-danger"></span>
+                </div>
+
+                <!-- Room -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.Room" class="form-label"></label>
+                    <input asp-for="Patient.Room" class="form-control" />
+                    <span asp-validation-for="Patient.Room" class="text-danger"></span>
+                </div>
+
+                <!-- Last Visit -->
+                <div class="col-md-6">
+                    <label asp-for="Patient.LastVisit" class="form-label"></label>
+                    <input asp-for="Patient.LastVisit" type="date" class="form-control" />
+                    <span asp-validation-for="Patient.LastVisit" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+
+                    <select asp-for="Patient.PatientStatus" class="form-select" required>
+                        <option value="">-- Select Status --</option>
+
+                        <option value="Registered">Registered</option>
+                        <option value="Waiting">Waiting</option>
+                        <option value="NoShow">No Show</option>
+
+                        <option value="InConsultation">In Consultation</option>
+                        <option value="Referred">Referred</option>
+                        <option value="Discharged">Discharged</option>
+
+                        <option value="Admitted">Admitted</option>
+                        <option value="UnderTreatment">Under Treatment</option>
+                    </select>
+
+                    <span asp-validation-for="Patient.PatientStatus" class="text-danger"></span>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save Patient</button>
+                <a asp-page="/Admin/Patients" class="btn btn-secondary">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal fade" id="appointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Patient Added</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                Patient added successfully! Do you want to book an appointment now?
+            </div>
+            <div class="modal-footer">
+                <a id="btnBookAppointment"
+                       asp-page="/Admin/AddAppointment"
+                       asp-route-patientId="@Model.NewPatientId"
+                       class="btn btn-success btn-lg px-5">
+                    Book Appointment
+                </a>
+                <a asp-page="/Admin/Patients" class="btn btn-outline-secondary btn-lg px-5">
+                    Back to Patients
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        @if (TempData["NewPatientId"] != null)
+        {
+            <text>
+                var modal = new bootstrap.Modal(document.getElementById('appointmentModal'));
+                modal.show();
+            </text>
+        }
+    </script>
+}

@@ -1,0 +1,180 @@
+﻿@page "{patientId:int?}"
+@model HospitalManagementSystem.Pages.Admin.AddAppointmentModel
+@{
+    ViewData["Title"] = "Create Appointment";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+
+<div class="container mt-4">
+
+    <h2 class="mb-4">Create Appointment</h2>
+
+    @if (!ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <form method="post">
+        <div class="row g-3">
+
+            <!-- Patient -->
+            <div class="col-md-6">
+                <label class="form-label">Patient</label>
+                <select asp-for="Appointment.PatientId" class="form-select">
+                    <option value="">Select Patient</option>
+                    @foreach (var p in Model.Patients)
+                    {
+                        <option value="@p.Id">@p.FullName</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Department -->
+            <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <select id="department" asp-for="Appointment.DepartmentId" class="form-select">
+                    <option value="">Select Department</option>
+                    @foreach (var d in Model.Departments)
+                    {
+                        <option value="@d.Id">@d.Name</option>
+                    }
+                </select>
+            </div>
+
+            <!-- Doctor — populated via AJAX after department selected -->
+            <div class="col-md-6">
+                <label class="form-label">Doctor</label>
+                <select id="doctorDropdown" asp-for="Appointment.DoctorId" class="form-select">
+                    <option value="">Select Department First</option>
+                </select>
+            </div>
+
+            <!-- Calendar -->
+            <div class="col-md-12 mt-4">
+                <label class="form-label fw-bold">Select Appointment Slot</label>
+                <div id="calendar"></div>
+            </div>
+
+            <!-- Hidden fields filled by calendar -->
+            <input type="hidden" asp-for="Appointment.AppointmentDate" id="appointmentDate" />
+            <input type="hidden" asp-for="Appointment.AppointmentTime" id="appointmentTime" />
+
+            <!-- Reason -->
+            <div class="col-md-12 mt-3">
+                <label class="form-label">Reason</label>
+                <textarea asp-for="Appointment.Reason" class="form-control" rows="3"></textarea>
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-success">Book Appointment</button>
+            <a asp-page="/Admin/Appointments" class="btn btn-secondary">Cancel</a>
+        </div>
+
+    </form>
+</div>
+
+<style>
+    #calendar {
+        background: white;
+        padding: 15px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+</style>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+
+    <script>
+        let calendar;
+
+        document.addEventListener('DOMContentLoaded', function () {
+        var calendarEl = document.getElementById('calendar');
+
+        calendar = new FullCalendar.Calendar(calendarEl, {
+        initialView: 'timeGridWeek',
+        slotMinTime: "08:00:00",
+        slotMaxTime: "17:00:00",
+        slotDuration: "00:30:00",
+        selectable: true,
+        nowIndicator: true,
+        select: function (info) {
+        let date = info.startStr.split("T")[0];
+        let time = info.startStr.split("T")[1].substring(0, 8);
+
+        $("#appointmentDate").val(date);
+        $("#appointmentTime").val(time);
+
+        // Clear previous selection highlight
+        calendar.getEvents().forEach(e => {
+        if (e.title === "Selected") e.remove();
+        });
+
+        // Show selected slot in blue
+        calendar.addEvent({
+        title: "Selected",
+        start: info.startStr,
+        end: info.endStr,
+        color: "blue"
+        });
+
+        alert("Slot selected: " + date + " at " + time);
+        }
+        });
+
+        calendar.render();
+        });
+
+        // Load doctors when department changes
+        $("#department").change(function () {
+        var departmentId = $(this).val();
+
+        if (!departmentId) {
+        $("#doctorDropdown").html("<option value=''>Select Department First</option>");
+        return;
+        }
+
+        $("#doctorDropdown").html("<option value=''>Loading...</option>");
+
+        $.get("/Admin/AddAppointment?handler=Doctors&departmentId=" + departmentId, function (data) {
+        var options = "<option value=''>Select Doctor</option>";
+
+        if (data.length === 0) {
+        options = "<option value=''>No doctors in this department</option>";
+        } else {
+        data.forEach(function (d) {
+        options += "<option value='" + d.id + "'>" + d.name + "</option>";
+        });
+        }
+
+        $("#doctorDropdown").html(options);
+        });
+        });
+
+        // Load doctor appointments on calendar when doctor selected
+        $("#doctorDropdown").change(function () {
+        var doctorId = $(this).val();
+
+        if (!doctorId) return;
+
+        calendar.removeAllEvents();
+
+        $.get("/Admin/AddAppointment?handler=DoctorAppointments&doctorId=" + doctorId, function (data) {
+        data.forEach(function (e) {
+        calendar.addEvent({
+        title: "Booked",
+        start: e.start,
+        color: "red"
+        });
+        });
+        });
+        });
+    </script>
+}

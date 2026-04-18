@@ -1,0 +1,108 @@
+﻿@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Log in";
+    var selectedRole = Request.Query["role"].ToString();
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-4">
+        <i class="bi bi-hospital fs-1 text-primary"></i>
+        <h2 class="fw-bold">SmartCare Hospital Management System</h2>
+        @if (!string.IsNullOrEmpty(selectedRole))
+        {
+            <p class="text-muted">Login as <strong>@selectedRole</strong></p>
+        }
+        else
+        {
+            <p class="text-muted">Select your role to log in</p>
+        }
+    </div>
+
+    @* Show role cards only if no role selected *@
+    @if (string.IsNullOrEmpty(selectedRole))
+    {
+        <div class="row text-center mb-5">
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm h-100 p-3 rounded-4">
+                    <i class="bi bi-person-badge fs-1 text-primary mb-2"></i>
+                    <h5 class="fw-bold">Administrator</h5>
+                    <p class="text-muted small">Manage hospital system settings, users, and overall operations.</p>
+                    <a href="?role=Administrator" class="btn btn-outline-primary w-100 rounded-3">Log in as Administrator</a>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm h-100 p-3 rounded-4">
+                    <i class="bi bi-people fs-1 text-success mb-2"></i>
+                    <h5 class="fw-bold">Receptionist</h5>
+                    <p class="text-muted small">Handle patient registrations, appointments, and front desk operations.</p>
+                    <a href="?role=Receptionist" class="btn btn-outline-success w-100 rounded-3">Log in as Receptionist</a>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm h-100 p-3 rounded-4">
+                    <i class="bi bi-person-circle fs-1 text-danger mb-2"></i> @* safe alternative for Doctor *@
+                    <h5 class="fw-bold">Doctor</h5>
+                    <p class="text-muted small">Access patient records, write prescriptions, and manage treatments.</p>
+                    <a href="?role=Doctor" class="btn btn-outline-danger w-100 rounded-3">Log in as Doctor</a>
+                </div>
+            </div>
+
+            <div class="col-md-3 mb-3">
+                <div class="card shadow-sm h-100 p-3 rounded-4">
+                    <i class="bi bi-heart-pulse fs-1 text-warning mb-2"></i>
+                    <h5 class="fw-bold">Nurse</h5>
+                    <p class="text-muted small">Assist doctors, manage patient care, and update medical records.</p>
+                    <a href="?role=Nurse" class="btn btn-outline-warning w-100 rounded-3">Log in as Nurse</a>
+                </div>
+            </div>
+        </div>
+    }
+
+    @* Show login form only if a role is selected *@
+    @if (!string.IsNullOrEmpty(selectedRole))
+    {
+        <div class="row justify-content-center">
+            <div class="col-md-5">
+                <div class="card shadow-lg p-4 rounded-4">
+                    <form method="post">
+
+                        <input type="hidden" name="SelectedRole" value="@selectedRole" />
+
+                        <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Email" class="form-control" placeholder="name@example.com" />
+                            <label asp-for="Input.Email">Email</label>
+                            <span asp-validation-for="Input.Email" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-floating mb-3">
+                            <input asp-for="Input.Password" class="form-control" placeholder="password" />
+                            <label asp-for="Input.Password">Password</label>
+                            <span asp-validation-for="Input.Password" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" asp-for="Input.RememberMe" />
+                            <label class="form-check-label" asp-for="Input.RememberMe">
+                                Remember Me
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 rounded-3">
+                            Login as @selectedRole
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

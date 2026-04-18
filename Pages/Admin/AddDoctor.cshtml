@@ -1,0 +1,142 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.AddDoctorModel
+@{
+    ViewData["Title"] = "Add Doctor";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="fw-bold mb-4">Add New Doctor</h2>
+
+    <div class="card p-4 shadow-sm">
+        <div asp-validation-summary="All" class="text-danger mb-3"></div>
+
+        <form method="post">
+            <div class="row g-3">
+
+                <!-- Doctor Name -->
+                <div class="col-md-6">
+                    <label asp-for="Doctor.FullName" class="form-label"></label>
+                    <input asp-for="Doctor.FullName" class="form-control" />
+                    <span asp-validation-for="Doctor.FullName" class="text-danger"></span>
+                </div>
+
+                <!-- Email -->
+                <div class="col-md-6">
+                    <label asp-for="Doctor.Email" class="form-label"></label>
+                    <input asp-for="Doctor.Email" type="email" class="form-control" />
+                    <span asp-validation-for="Doctor.Email" class="text-danger"></span>
+                </div>
+
+                <!-- Phone Number -->
+                <div class="col-md-6">
+                    <label asp-for="Doctor.PhoneNumber" class="form-label"></label>
+                    <input asp-for="Doctor.PhoneNumber" class="form-control" />
+                    <span asp-validation-for="Doctor.PhoneNumber" class="text-danger"></span>
+                </div>
+
+                <!-- Department -->
+                <div class="col-md-6">
+                    <label class="form-label">Department</label>
+                    <select asp-for="Doctor.DepartmentId" class="form-select">
+                        <option value="">Select Department</option>
+                        @foreach (var dept in Model.Departments)
+                        {
+                            <option value="@dept.Id">@dept.Name</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Doctor.DepartmentId" class="text-danger"></span>
+                </div>
+
+                <!-- Specialty -->
+                <div class="col-md-6">
+                    <label class="form-label">Specialty</label>
+                    <select asp-for="Doctor.Specialty" class="form-select">
+                        <option value="">Select Specialty</option>
+                        @foreach (var spec in Model.Specialties)
+                        {
+                            <option value="@spec">@spec</option>
+                        }
+                    </select>
+                    <span asp-validation-for="Doctor.Specialty" class="text-danger"></span>
+                </div>
+
+                <!-- Experience -->
+                <div class="col-md-6">
+                    <label class="form-label">Experience (Years)</label>
+                    <input asp-for="Doctor.Experience" type="number" min="0" class="form-control" />
+                    <span asp-validation-for="Doctor.Experience" class="text-danger"></span>
+                </div>
+
+                <!-- Available Days -->
+                <div class="col-md-6">
+                    <label class="form-label">Available Days</label>
+                    <select asp-for="Doctor.AvailableDays" class="form-select">
+                        <option value="">Select Day</option>
+                        <option>Monday</option>
+                        <option>Tuesday</option>
+                        <option>Wednesday</option>
+                        <option>Thursday</option>
+                        <option>Friday</option>
+                        <option>Saturday</option>
+                        <option>Sunday</option>
+                    </select>
+                    <span asp-validation-for="Doctor.AvailableDays" class="text-danger"></span>
+                </div>
+
+                <!-- Available Time -->
+                <div class="col-md-6">
+                    <label class="form-label">Available Time</label>
+                    <select asp-for="Doctor.AvailableTime" class="form-select">
+                        <option value="">Select Time</option>
+                        <option>08:00 - 09:00</option>
+                        <option>09:00 - 10:00</option>
+                        <option>10:00 - 11:00</option>
+                        <option>11:00 - 12:00</option>
+                        <option>12:00 - 13:00</option>
+                        <option>13:00 - 14:00</option>
+                        <option>14:00 - 15:00</option>
+                        <option>15:00 - 16:00</option>
+                        <option>16:00 - 17:00</option>
+                    </select>
+                    <span asp-validation-for="Doctor.AvailableTime" class="text-danger"></span>
+                </div>
+
+                <!-- Room Number -->
+                <div class="col-md-6">
+                    <label asp-for="Doctor.RoomNumber" class="form-label"></label>
+                    <input asp-for="Doctor.RoomNumber" class="form-control" />
+                    <span asp-validation-for="Doctor.RoomNumber" class="text-danger"></span>
+                </div>
+
+                <!-- Consultation Fee -->
+                <div class="col-md-6">
+                    <label asp-for="Doctor.ConsultationFee" class="form-label"></label>
+                    <input asp-for="Doctor.ConsultationFee" type="number" min="0" step="0.01" class="form-control" />
+                    <span asp-validation-for="Doctor.ConsultationFee" class="text-danger"></span>
+                </div>
+
+                <!-- Status -->
+                <div class="col-md-6">
+                    <label class="form-label">Status</label>
+                    <select asp-for="Doctor.Status" class="form-select">
+                        <option>Available</option>
+                        <option>On Duty</option>
+                        <option>On Leave</option>
+                    </select>
+                    <span asp-validation-for="Doctor.Status" class="text-danger"></span>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Add Doctor</button>
+                <a asp-page="/Admin/Doctors" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

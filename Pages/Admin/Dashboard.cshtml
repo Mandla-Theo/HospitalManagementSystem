@@ -1,0 +1,209 @@
+﻿@page
+@using HospitalManagementSystem.Models
+@model HospitalManagementSystem.Pages.Admin.DashboardModel
+
+@{
+    ViewData["Title"] = "Dashboard Overview";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- Dashboard Header -->
+    <div class="mb-4">
+        <p class="text-muted">
+            Welcome back, @User.Identity?.Name 👋 <br />
+            Here’s what’s happening at the Hospital today.
+        </p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-4">
+
+        <!-- Total Patients -->
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-primary h-100">
+                <h6 class="text-muted mb-2">Total Patients</h6>
+                <h3 class="fw-bold text-primary mb-1">@Model.TotalPatients</h3>
+                <small class="text-muted">
+                    <i class="bi bi-graph-up text-primary"></i> Registered in system
+                </small>
+            </div>
+        </div>
+
+        <!-- Doctors Available Today -->
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-success h-100">
+                <h6 class="text-muted mb-2">Doctors Available Today</h6>
+                <h3 class="fw-bold text-success mb-1">@Model.DoctorsAvailableToday</h3>
+                <small class="text-muted">
+                    <i class="bi bi-clock-history text-success"></i> Currently on duty
+                </small>
+            </div>
+        </div>
+
+        <!-- Appointments Today -->
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-warning h-100">
+                <h6 class="text-muted mb-2">Appointments Today</h6>
+                <h3 class="fw-bold text-warning mb-1">@Model.AppointmentsToday</h3>
+                <small class="text-muted">
+                    <i class="bi bi-clock text-warning"></i> Scheduled & Pending
+                </small>
+            </div>
+        </div>
+
+        <!-- Emergency Cases Today -->
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-danger h-100">
+                <h6 class="text-muted mb-2">Emergency Cases Today</h6>
+                <h3 class="fw-bold text-danger mb-1">@Model.EmergencyCasesToday</h3>
+                <small class="text-muted">
+                    <i class="bi bi-activity text-danger"></i> Active & Critical Monitoring
+                </small>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card card-dashboard p-4 mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold mb-0">Department Overview</h5>
+            <a asp-page="/Admin/Departments/Index" class="btn btn-outline-primary btn-sm">
+                View All
+            </a>
+        </div>
+
+        <div class="row g-3">
+
+            @foreach (var dept in Model.DepartmentOverview)
+            {
+                <div class="col-md-3">
+                    <div class="card p-3 shadow-sm">
+
+                        <h6 class="fw-bold mb-1">@dept.Name</h6>
+
+                        <small class="text-muted">
+                            @dept.PatientCount Patients ● @dept.DoctorCount Doctors
+                        </small>
+
+                        <div class="progress mt-2" style="height: 8px;">
+                            <div class="progress-bar
+                                @(dept.TreatedPercentage >= 80 ? "bg-success" :
+                                                           dept.TreatedPercentage >= 50 ? "bg-warning" :
+                                                           "bg-danger")"
+                                 style="width:@dept.TreatedPercentage%">
+                            </div>
+                        </div>
+
+                        <small class="text-muted d-block mt-1">
+                            @dept.TreatedPercentage% Patients Treated
+                        </small>
+
+                    </div>
+                </div>
+            }
+
+        </div>
+        </div>
+    </div>
+
+<!-- Recent Appointments -->
+<div class="card card-dashboard p-4">
+    <h5 class="fw-bold mb-3">Recent Appointments</h5>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="table-light">
+                <tr>
+                    <th>Patient</th>
+                    <th>Doctor</th>
+                    <th>Department</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @if (Model.RecentAppointments == null || !Model.RecentAppointments.Any())
+                {
+                    <tr>
+                        <td colspan="5" class="text-center text-muted py-3">
+                            No recent appointments found
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var appt in Model.RecentAppointments)
+                    {
+                        <tr>
+                            <td class="fw-semibold">
+                                @(appt.Patient?.FullName ?? "-")
+                            </td>
+
+                            <td>
+                                @(appt.Doctor?.FullName ?? "-")
+                            </td>
+
+                            <td>
+                                @(appt.Doctor?.Department?.Name ?? "-")
+                            </td>
+
+                            <td>
+                                @appt.AppointmentDate.ToString("dd MMM yyyy")
+                                @if (appt.AppointmentTime != null)
+                                {
+                                    <span class="text-muted">
+                                        (@appt.AppointmentTime.Value.ToString(@"hh\:mm"))
+                                    </span>
+                                }
+                            </td>
+
+                            <td>
+                                @if (appt.Status == AppointmentStatus.Pending)
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                                else if (appt.Status == AppointmentStatus.Confirmed)
+                                {
+                                    <span class="badge bg-success">Confirmed</span>
+                                }
+                                else if (appt.Status == AppointmentStatus.InProgress)
+                                {
+                                    <span class="badge bg-primary">In Progress</span>
+                                }
+                                else if (appt.Status == AppointmentStatus.Cancelled)
+                                {
+                                    <span class="badge bg-danger">Cancelled</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">
+                                        @appt.Status
+                                    </span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</div>
+
+<style>
+    .card-dashboard {
+        border-radius: 12px;
+    }
+
+    .progress {
+        border-radius: 5px;
+    }
+
+    .progress-bar {
+        border-radius: 5px;
+    }
+</style>

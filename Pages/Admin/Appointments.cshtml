@@ -1,0 +1,152 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.AppointmentsModel
+@using HospitalManagementSystem.Models
+@{
+    ViewData["Title"] = "Appointments";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- Top Section -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted">Schedule and manage patient appointments</p>
+        </div>
+        <a asp-page="/Admin/AddAppointment" class="btn btn-primary"><i class="bi bi-plus-lg"></i> New Appointment</a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-primary d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="me-3"><i class="bi bi-calendar-check-fill text-primary" style="font-size:2.5rem;"></i></div>
+                    <div>
+                        <h6 class="text-muted mb-2">Total Appointments</h6>
+                        <h3 class="fw-bold text-primary mb-1">@Model.TotalAppointments</h3>
+                        <small class="text-muted">Today</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-success d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="me-3"><i class="bi bi-check-circle-fill text-success" style="font-size:2.5rem;"></i></div>
+                    <div>
+                        <h6 class="text-muted mb-2">Confirmed</h6>
+                        <h3 class="fw-bold text-success mb-1">@Model.ConfirmedAppointments</h3>
+                        <small class="text-muted">Appointments confirmed</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-warning d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="me-3"><i class="bi bi-hourglass-split text-warning" style="font-size:2.5rem;"></i></div>
+                    <div>
+                        <h6 class="text-muted mb-2">In Progress</h6>
+                        <h3 class="fw-bold text-warning mb-1">@Model.InProgressAppointments</h3>
+                        <small class="text-muted">Currently ongoing</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card card-dashboard p-4 border-start border-4 border-danger d-flex align-items-center">
+                <div class="d-flex align-items-center">
+                    <div class="me-3"><i class="bi bi-x-circle-fill text-danger" style="font-size:2.5rem;"></i></div>
+                    <div>
+                        <h6 class="text-muted mb-2">Canceled</h6>
+                        <h3 class="fw-bold text-danger mb-1">@Model.CancelledAppointments</h3>
+                        <small class="text-muted">Appointments canceled</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <input type="date" class="form-control" asp-for="DateFilter" />
+        </div>
+
+        @if (Model.CurrentRole != "Doctor")
+        {
+            <div class="col-md-8 d-flex gap-2">
+                <select class="form-select" asp-for="DoctorFilter" asp-items="Model.Doctors">
+                    <option value="">All Doctors</option>
+                </select>
+                <select class="form-select" asp-for="DepartmentFilter" asp-items="Model.Departments">
+                    <option value="">All Departments</option>
+                </select>
+                <select class="form-select" asp-for="StatusFilter">
+                    <option value="">All Status</option>
+                    <option value="Confirmed">Confirmed</option>
+                    <option value="InProgress">In Progress</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+            </div>
+        }
+    </div>
+
+    <!-- Appointments Table -->
+    <div class="card card-dashboard p-4">
+        <h5 class="fw-bold mb-3">Appointments List</h5>
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Doctor</th>
+                    <th>Department</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var appt in Model.Appointments)
+                {
+                    <tr>
+                        <td>@appt.Patient?.FullName</td>
+                        <td>@appt.AppointmentDate.ToShortDateString()</td>
+                        <td>@appt.AppointmentTime?.ToString(@"hh\:mm")</td>
+                        <td>@appt.Doctor?.FullName</td>
+                        <td>@appt.Department?.Name</td>
+                        <td>@appt.Type</td>
+                        <td>@appt.Duration mins</td>
+                        <td>
+                            <span class="badge @(appt.Status == AppointmentStatus.Confirmed ? "bg-success" :
+                                                                                    appt.Status == AppointmentStatus.InProgress ? "bg-warning" :
+                                                                                    appt.Status == AppointmentStatus.Cancelled ? "bg-danger" : "bg-secondary")">
+                                @appt.Status
+                            </span>
+                        </td>
+                        <td>@appt.Notes</td>
+                        <td>
+                            <a asp-page="/Admin/ViewPatient" asp-route-id="@appt.PatientId" class="btn btn-sm btn-outline-primary" title="View Patient"><i class="bi bi-eye"></i></a>
+                            <a asp-page="/Admin/EditAppointment" asp-route-id="@appt.Id" class="btn btn-sm btn-outline-secondary" title="Edit Appointment"><i class="bi bi-pencil"></i></a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<style>
+    .card-dashboard {
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    }
+</style>

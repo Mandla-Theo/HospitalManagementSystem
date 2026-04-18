@@ -1,0 +1,185 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.PatientsModel
+@using HospitalManagementSystem.Models
+@{
+    ViewData["Title"] = "Patient Management";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <p class="text-muted">Manage and track all patient records</p>
+        </div>
+        <div>
+            <a asp-page="/Admin/AddPatient" class="btn btn-primary">
+                <i class="bi bi-plus-circle"></i> Add New Patient
+            </a>
+        </div>
+    </div>
+
+    <!-- Search + Filters -->
+    <form method="get" class="mb-4">
+        <div class="row g-3 align-items-center">
+
+            <!-- Search -->
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text bg-white">
+                        <i class="bi bi-search"></i>
+                    </span>
+                    <input type="text"
+                           name="SearchString"
+                           value="@Model.SearchString"
+                           class="form-control"
+                           placeholder="Search by Name or Condition..." />
+                </div>
+            </div>
+
+            <!-- Filter -->
+            <div class="col-md-4">
+                <select name="StatusFilter" class="form-select">
+                    <option value="All" selected="@(Model.StatusFilter == "All")">All</option>
+                    <option value="Active" selected="@(Model.StatusFilter == "Active")">Active</option>
+                    <option value="Admitted" selected="@(Model.StatusFilter == "Admitted")">Admitted</option>
+                    <option value="Discharged" selected="@(Model.StatusFilter == "Discharged")">Discharged</option>
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-outline-primary w-100">
+                    Filter
+                </button>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- Patient Table -->
+    <div class="card card-dashboard p-4">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Patient ID</th>
+                        <th>Name</th>
+                        <th>Age</th>
+                        <th>Gender</th>
+                        <th>Condition</th>
+                        <th>Room</th>
+                        <th>Last Visit</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+
+                    @if (Model.Patients.Any())
+                    {
+                        foreach (var patient in Model.Patients)
+                        {
+                            <tr>
+                                <td>@patient.Id</td>
+                                <td>@patient.FullName</td>
+                                <td>@patient.Age</td>
+                                <td>@patient.Gender</td>
+                                <td>@patient.Condition</td>
+                                <td>@patient.Room</td>
+                                <td>
+                                    @(patient.LastVisit.HasValue
+                                                                ? patient.LastVisit.Value.ToString("yyyy-MM-dd")
+                                                                : "-")
+                                </td>
+                                <td>
+                                    <span class="badge @(patient.PatientStatus == "Active" ? "bg-success" :
+                                                                                                           patient.PatientStatus == "Admitted" ? "bg-primary" :
+                                                                                                           "bg-secondary")">
+                                        @patient.PatientStatus
+                                    </span>
+                                </td>
+                                <td>
+                                    <!-- VIEW -->
+                                    <a asp-page="/Admin/ViewPatient"
+                                       asp-route-id="@patient.Id"
+                                       class="btn btn-sm btn-outline-secondary me-1"
+                                       title="View">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+
+                                    <!-- EDIT -->
+                                    <a asp-page="/Admin/EditPatient"
+                                       asp-route-id="@patient.Id"
+                                       class="btn btn-sm btn-outline-primary me-1"
+                                       title="Edit">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+
+                                    <!-- BOOK APPOINTMENT -->
+                                    <a asp-page="/Admin/AddAppointment"
+                                       asp-route-patientId="@patient.Id"
+                                       class="btn btn-sm btn-outline-success"
+                                       title="Book Appointment">
+                                        <i class="bi bi-calendar-plus-fill"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="9" class="text-center text-muted">
+                                No patients found.
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal for newly added patient -->
+<div class="modal fade" id="bookAppointmentModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Patient Added!</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                Do you want to book an appointment for this patient now?
+            </div>
+            <div class="modal-footer">
+                <a asp-page="/Admin/AddAppointment" asp-route-patientId="@Model.NewPatientId" class="btn btn-primary">Yes, Book Now</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No, Later</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card-dashboard {
+        border-radius: 10px;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f2f7ff;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            if (@Model.ShowModal.ToString().ToLower() === 'true') {
+                var myModal = new bootstrap.Modal(document.getElementById('bookAppointmentModal'));
+                myModal.show();
+            }
+        });
+    </script>
+}

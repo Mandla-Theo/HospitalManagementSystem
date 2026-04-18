@@ -1,0 +1,178 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.DoctorsModel
+@{
+    ViewData["Title"] = "Doctor Management";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold mb-0">Doctor Management</h3>
+            <p class="text-muted">View and manage all hospital doctors</p>
+        </div>
+
+        <a class="btn btn-primary" href="/Admin/AddDoctor">
+            <i class="bi bi-plus-lg"></i> Add New Doctor
+        </a>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <h6>Total Doctors</h6>
+                <h3>@Model.Doctors.Count</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-success text-white">
+                <h6>Available</h6>
+                <h3>@Model.Doctors.Count(d => d.Status == "Available")</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-warning text-dark">
+                <h6>On Duty</h6>
+                <h3>@Model.Doctors.Count(d => d.Status == "On Duty")</h3>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card stat-card bg-danger text-white">
+                <h6>On Leave</h6>
+                <h3>@Model.Doctors.Count(d => d.Status == "On Leave")</h3>
+            </div>
+        </div>
+    </div>
+
+    <!-- Search & Filters -->
+    <form method="get">
+        <div class="row mb-4">
+            <div class="col-md-5">
+                <input type="text"
+                       name="SearchTerm"
+                       value="@Model.SearchTerm"
+                       class="form-control"
+                       placeholder="Search by doctor name, specialty, or department...">
+            </div>
+
+            <div class="col-md-7 d-flex gap-2">
+                <button type="submit" name="StatusFilter" value="All" class="btn btn-outline-primary">All</button>
+                <button type="submit" name="StatusFilter" value="Available" class="btn btn-outline-success">Available</button>
+                <button type="submit" name="StatusFilter" value="On Duty" class="btn btn-outline-warning">On Duty</button>
+                <button type="submit" name="StatusFilter" value="On Leave" class="btn btn-outline-danger">On Leave</button>
+                <button type="submit" class="btn btn-dark"><i class="bi bi-search"></i> Search</button>
+            </div>
+        </div>
+    </form>
+
+    <!-- Doctors Table -->
+    <div class="card dashboard-card p-4">
+        <h5 class="fw-bold mb-3">Doctors Overview</h5>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>Department</th>
+                        <th>Experience</th>
+                        <th>Phone</th>
+                        <th>Email </th>
+                        <th>Status</th>
+                        <th style="width:150px;">Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @if (!Model.Doctors.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center text-muted py-4">
+                                No doctors found.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var doctor in Model.Doctors)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@doctor.FullName</td>
+                                <td>@doctor.Department?.Name</td>
+                                <td>@doctor.Experience yrs</td>
+                                <td>@doctor.PhoneNumber</td>
+                                <td>@doctor.Email</td>
+
+                                <td>
+                                    @if (doctor.Status == "Available")
+                                    {
+                                        <span class="badge bg-success">Available</span>
+                                    }
+                                    else if (doctor.Status == "On Duty")
+                                    {
+                                        <span class="badge bg-warning text-dark">On Duty</span>
+                                    }
+                                    else if (doctor.Status == "On Leave")
+                                    {
+                                        <span class="badge bg-danger">On Leave</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">@doctor.Status</span>
+                                    }
+                                </td>
+
+                                <td class="d-flex gap-2">
+                                    <a class="btn btn-sm btn-outline-primary" title="View Doctor" href="/Admin/ViewDoctor/@doctor.Id">
+                                        <i class="bi bi-eye-fill"></i>
+                                    </a>
+
+                                    <a class="btn btn-sm btn-outline-secondary" title="Edit Doctor" href="/Admin/EditDoctor/@doctor.Id">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </a>
+
+                                    <a class="btn btn-sm btn-outline-danger" title="Delete Doctor" href="/Admin/DeleteDoctor/@doctor.Id">
+                                        <i class="bi bi-trash-fill"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .stat-card {
+        padding: 18px;
+        border-radius: 12px;
+        border: none;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .dashboard-card {
+        border-radius: 12px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+
+    .table-hover tbody tr:hover {
+        background-color: #f8fafc;
+    }
+
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.45em 0.7em;
+    }
+
+    input.form-control::placeholder {
+        color: #adb5bd;
+    }
+</style>

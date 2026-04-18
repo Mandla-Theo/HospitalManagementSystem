@@ -1,0 +1,42 @@
+@page
+@model HospitalManagementSystem.Pages.DoctorPages.EditRecordModel
+@{
+    ViewData["Title"] = "Edit Medical Record";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h3>Edit Medical Record</h3>
+
+    <form method="post">
+        <input asp-for="Record.Id" type="hidden" />
+
+        <div class="mb-3">
+            <label class="form-label">Symptoms</label>
+            <textarea class="form-control" asp-for="Record.Symptoms"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Diagnosis</label>
+            <textarea class="form-control" asp-for="Record.Diagnosis"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Treatment Plan</label>
+            <textarea class="form-control" asp-for="Record.TreatmentPlan"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Medication</label>
+            <textarea class="form-control" asp-for="Record.Medication"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Doctor Notes</label>
+            <textarea class="form-control" asp-for="Record.DoctorNotes"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Save</button>
+        <a asp-page="/Admin/ViewPatient" asp-route-id="@Model.Record.PatientId" class="btn btn-secondary ms-2">Cancel</a>
+    </form>
+</div>

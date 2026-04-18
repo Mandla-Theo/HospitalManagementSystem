@@ -1,0 +1,831 @@
+﻿@page
+@using HospitalManagementSystem.Models
+@model HospitalManagementSystem.Pages.DoctorPages.DoctorDashboardModel
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    Layout = "~/Pages/Shared/_Layout.cshtml";
+}
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
+
+@section Head {
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(180deg, #1e3c72, #2a5298);
+            min-height: 100vh;
+        }
+
+        .dv-wrap {
+            padding: 28px;
+            min-height: 100vh;
+        }
+
+        /* ── Top Bar ── */
+        .dv-topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .dv-brand {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+            letter-spacing: -0.3px;
+        }
+
+        .dv-brand span {
+            color: #93c5fd;
+        }
+
+        .dv-topright {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .dv-date {
+            background: rgba(255,255,255,0.12);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: 8px;
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #e0e7ff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dv-dot-live {
+            width: 7px;
+            height: 7px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            animation: pulse 1.5s infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50%       { opacity: 0.3; }
+        }
+
+        .dv-avatar-btn {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            font-weight: 700;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        /* ── Welcome Banner ── */
+        .dv-welcome {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+            border-radius: 14px;
+            padding: 22px 28px;
+            margin-bottom: 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .dv-welcome-title {
+            font-size: 22px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .dv-welcome-sub {
+            font-size: 14px;
+            color: #bfdbfe;
+            margin-top: 4px;
+        }
+
+        .dv-logout-btn {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.25);
+            border-radius: 8px;
+            padding: 9px 18px;
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .dv-logout-btn:hover {
+            background: rgba(255,255,255,0.25);
+            color: white;
+        }
+
+        /* ── Stats ── */
+        .dv-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 24px;
+        }
+
+        .dv-stat {
+            background: white;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+            border-top: 4px solid transparent;
+            transition: transform 0.25s;
+        }
+
+        .dv-stat:hover { transform: translateY(-4px); }
+
+        .dv-stat.blue   { border-top-color: #3b82f6; }
+        .dv-stat.amber  { border-top-color: #f59e0b; }
+        .dv-stat.green  { border-top-color: #10b981; }
+        .dv-stat.red    { border-top-color: #ef4444; }
+
+        .dv-stat-label { font-size: 12px; color: #6b7280; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+
+        .dv-stat-val { font-size: 32px; font-weight: 700; }
+        .dv-stat.blue  .dv-stat-val { color: #3b82f6; }
+        .dv-stat.amber .dv-stat-val { color: #f59e0b; }
+        .dv-stat.green .dv-stat-val { color: #10b981; }
+        .dv-stat.red   .dv-stat-val { color: #ef4444; }
+
+        .dv-stat-sub { font-size: 12px; color: #9ca3af; margin-top: 6px; }
+
+        /* ── Schedule Card ── */
+        .dv-card {
+            background: white;
+            border-radius: 14px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        .dv-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .dv-card-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1e3c72;
+        }
+
+        .dv-filters {
+            display: flex;
+            gap: 6px;
+        }
+
+        .dv-filter-btn {
+            padding: 5px 16px;
+            border-radius: 20px;
+            border: 1px solid #e5e7eb;
+            background: white;
+            font-size: 12px;
+            color: #6b7280;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .dv-filter-btn.active,
+        .dv-filter-btn:hover {
+            background: #1e3c72;
+            color: white;
+            border-color: #1e3c72;
+        }
+
+        /* ── Table ── */
+        .dv-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .dv-table th {
+            font-size: 11px;
+            font-weight: 600;
+            color: #9ca3af;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            text-align: left;
+        }
+
+        .dv-table td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #f9fafb;
+            font-size: 13px;
+            color: #374151;
+            vertical-align: middle;
+        }
+
+        .dv-table tr:last-child td { border-bottom: none; }
+        .dv-table tr:hover td { background: #f8faff; }
+
+        /* Patient cell */
+        .dv-patient {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dv-av {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .dv-pname { font-weight: 600; color: #111827; font-size: 13px; }
+        .dv-pdept { font-size: 11px; color: #9ca3af; }
+
+        /* Badges */
+        .dv-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .dv-badge-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: currentColor;
+            display: inline-block;
+        }
+
+        .s-Pending    { background: #fef3c7; color: #92400e; }
+        .s-Confirmed  { background: #d1fae5; color: #065f46; }
+        .s-Cancelled  { background: #fee2e2; color: #991b1b; }
+        .s-InProgress { background: #dbeafe; color: #1d4ed8; }
+
+        .t-Consultation { background: #dbeafe; color: #1d4ed8; }
+        .t-Followup     { background: #d1fae5; color: #065f46; }
+        .t-Checkup      { background: #fef9c3; color: #92400e; }
+        .t-Procedure    { background: #ede9fe; color: #5b21b6; }
+
+        /* Action buttons */
+        .dv-btn-confirm {
+            padding: 5px 13px;
+            border-radius: 6px;
+            border: none;
+            background: #1e3c72;
+            color: white;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-right: 4px;
+        }
+        .dv-btn-confirm:hover { background: #2a5298; }
+
+        .dv-btn-cancel {
+            padding: 5px 13px;
+            border-radius: 6px;
+            border: 1px solid #ef4444;
+            background: white;
+            color: #ef4444;
+            font-size: 12px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .dv-btn-cancel:hover { background: #ef4444; color: white; }
+
+        .dv-label-ok  { font-size: 12px; font-weight: 600; color: #10b981; }
+        .dv-label-no  { font-size: 12px; font-weight: 600; color: #ef4444; }
+
+        .dv-empty {
+            text-align: center;
+            padding: 40px;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        /* ── Modal ── */
+        .dv-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+        .dv-overlay.open { display: flex; }
+
+        .dv-modal {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            width: 420px;
+            max-width: 92vw;
+            box-shadow: 0 24px 64px rgba(0,0,0,0.2);
+        }
+
+        .dv-modal-title { font-size: 17px; font-weight: 700; color: #1e3c72; margin-bottom: 6px; }
+        .dv-modal-sub   { font-size: 13px; color: #6b7280; margin-bottom: 18px; }
+        .dv-modal-label { font-size: 13px; font-weight: 600; color: #374151; display: block; margin-bottom: 6px; }
+
+        .dv-modal textarea {
+            width: 100%;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 13px;
+            font-family: 'Inter', sans-serif;
+            resize: vertical;
+            min-height: 80px;
+            outline: none;
+        }
+        .dv-modal textarea:focus { border-color: #1e3c72; }
+
+        .dv-modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+
+        .dv-mbtn-ghost {
+            padding: 8px 18px; border: 1px solid #e5e7eb; border-radius: 8px;
+            background: white; color: #6b7280; font-size: 13px; cursor: pointer;
+        }
+        .dv-mbtn-ok {
+            padding: 8px 18px; border: none; border-radius: 8px;
+            background: #1e3c72; color: white; font-size: 13px; cursor: pointer; transition: 0.2s;
+        }
+        .dv-mbtn-ok:hover { background: #2a5298; }
+
+        .dv-mbtn-danger {
+            padding: 8px 18px; border: none; border-radius: 8px;
+            background: #ef4444; color: white; font-size: 13px; cursor: pointer; transition: 0.2s;
+        }
+        .dv-mbtn-danger:hover { background: #dc2626; }
+
+        /* ── Toast ── */
+        .dv-toast {
+            position: fixed; bottom: 26px; right: 26px;
+            padding: 12px 20px; border-radius: 10px; font-size: 13px; font-weight: 500;
+            z-index: 9999; box-shadow: 0 4px 20px rgba(0,0,0,0.15); transition: opacity 0.3s;
+        }
+        .dv-toast.ok  { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+        .dv-toast.err { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+        .dv-toast.hide { opacity: 0; }
+
+        @@media (max-width: 900px) {
+            .dv-stats { grid-template-columns: repeat(2,1fr); }
+        }
+
+    </style>
+}
+
+<meta name="RequestVerificationToken" content="@Antiforgery.GetAndStoreTokens(HttpContext).RequestToken" />
+<script id="dd-data" type="application/json">@Html.Raw(Model.AppointmentsJson)</script>
+
+@* Debug helper: show server-side appointment count and raw JSON when no appointments are returned. *@
+@if (Model.AppointmentsCount == 0)
+{
+    <div class="container mt-3">
+        <div class="alert alert-warning">Server returned <strong>0</strong> appointments for today.
+            <div class="mt-2">
+                <strong>Raw JSON:</strong>
+                <pre style="max-height:200px;overflow:auto;background:#f8f9fa;border:1px solid #e9ecef;padding:8px">@Model.AppointmentsJson</pre>
+            </div>
+        </div>
+    </div>
+}
+
+<div class="dv-wrap">
+
+    <!-- Top Bar -->
+    <div class="dv-topbar">
+        <div class="dv-brand">🏥 Smart<span>Care</span></div>
+        <div class="dv-topright">
+            <div class="dv-date">
+                <span class="dv-dot-live"></span>
+                <span id="dv-date"></span>
+            </div>
+            <div class="dv-avatar-btn" id="dv-initials">DR</div>
+        </div>
+    </div>
+
+<!-- Medical Record Modal -->
+<div class="dv-overlay" id="dv-medrecord-modal">
+    <div class="dv-modal">
+        <div class="dv-modal-title">Add Medical Record</div>
+        <div class="dv-modal-sub" id="mr-patient-sub"></div>
+
+        <form method="post" asp-page-handler="CreateRecord">
+            <input type="hidden" id="mr-patient-id" name="Record.PatientId" />
+            <input type="hidden" id="mr-appointment-id" name="Record.AppointmentId" />
+
+            <label class="dv-modal-label">Symptoms</label>
+            <textarea id="mr-symptoms" name="Record.Symptoms" placeholder="Describe symptoms..."></textarea>
+
+            <label class="dv-modal-label">Diagnosis</label>
+            <textarea id="mr-diagnosis" name="Record.Diagnosis" placeholder="Diagnosis..."></textarea>
+
+            <label class="dv-modal-label">Treatment Plan</label>
+            <textarea id="mr-treatment" name="Record.TreatmentPlan" placeholder="Treatment plan..."></textarea>
+
+            <label class="dv-modal-label">Medication</label>
+            <textarea id="mr-medication" name="Record.Medication" placeholder="Prescribed medication..."></textarea>
+
+            <label class="dv-modal-label">Doctor Notes</label>
+            <textarea id="mr-notes" name="Record.DoctorNotes" placeholder="Additional notes..."></textarea>
+
+            <div class="dv-modal-actions">
+                <button type="button" class="dv-mbtn-ghost" onclick="dvCloseModals()">Cancel</button>
+                <button type="submit" class="dv-mbtn-ok">Save Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+    <!-- Welcome Banner -->
+    <div class="dv-welcome">
+        <div>
+            <div class="dv-welcome-title">Good morning, @Model.DoctorFullName 👋</div>
+            <div class="dv-welcome-sub">@Model.DoctorDepartment &nbsp;·&nbsp; Here's your schedule for today</div>
+        </div>
+        <form id="logoutForm" method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="/">
+    <button type="submit" class="dv-logout-btn">
+        <i class="bi bi-box-arrow-right"></i> Log Out
+    </button>
+     </form>
+    </div>
+
+    <!-- Stats -->
+    <div class="dv-stats">
+        <div class="dv-stat blue">
+            <div class="dv-stat-label">Today's Appointments</div>
+            <div class="dv-stat-val" id="s-total">0</div>
+            <div class="dv-stat-sub">Scheduled for today</div>
+        </div>
+        <div class="dv-stat amber">
+            <div class="dv-stat-label">Awaiting Confirmation</div>
+            <div class="dv-stat-val" id="s-pending">0</div>
+            <div class="dv-stat-sub">Requires your action</div>
+        </div>
+        <div class="dv-stat green">
+            <div class="dv-stat-label">Confirmed</div>
+            <div class="dv-stat-val" id="s-confirmed">0</div>
+            <div class="dv-stat-sub">Ready to go</div>
+        </div>
+        <div class="dv-stat red">
+            <div class="dv-stat-label">Cancelled</div>
+            <div class="dv-stat-val" id="s-cancelled">0</div>
+            <div class="dv-stat-sub">Reschedule needed</div>
+        </div>
+    </div>
+
+    <!-- Schedule -->
+    <div class="dv-card">
+        <div class="dv-card-header">
+            <div class="dv-card-title">Today's Schedule</div>
+            <div class="dv-filters">
+                <button class="dv-filter-btn active" onclick="dvFilter('all',this)">All</button>
+                <button class="dv-filter-btn" onclick="dvFilter('Pending',this)">Pending</button>
+                <button class="dv-filter-btn" onclick="dvFilter('Confirmed',this)">Confirmed</button>
+                <button class="dv-filter-btn" onclick="dvFilter('Cancelled',this)">Cancelled</button>
+            </div>
+        </div>
+
+        <table class="dv-table">
+            <thead>
+                <tr>
+                    <th>Patient</th>
+                    <th>Time</th>
+                    <th>Type</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="dv-list"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<!-- Confirm Modal -->
+<div class="dv-overlay" id="dv-confirm-modal">
+    <div class="dv-modal">
+        <div class="dv-modal-title">Confirm Appointment</div>
+        <div class="dv-modal-sub" id="dv-confirm-sub"></div>
+        <label class="dv-modal-label">Notes to patient (optional)</label>
+        <textarea id="dv-confirm-notes" placeholder="e.g. Please bring previous ECG results..."></textarea>
+        <div class="dv-modal-actions">
+            <button class="dv-mbtn-ghost" onclick="dvCloseModals()">Cancel</button>
+            <button class="dv-mbtn-ok" onclick="dvExecute('Confirmed')">Confirm Appointment</button>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="dv-overlay" id="dv-cancel-modal">
+    <div class="dv-modal">
+        <div class="dv-modal-title">Cancel Appointment</div>
+        <div class="dv-modal-sub" id="dv-cancel-sub"></div>
+        <label class="dv-modal-label">Reason (optional)</label>
+        <textarea id="dv-cancel-reason" placeholder="e.g. Scheduling conflict - please rebook..."></textarea>
+        <div class="dv-modal-actions">
+            <button class="dv-mbtn-ghost" onclick="dvCloseModals()">Back</button>
+            <button class="dv-mbtn-danger" onclick="dvExecute('Cancelled')">Cancel Appointment</button>
+        </div>
+    </div>
+</div>
+@section Scripts {
+<script>
+    var appts = JSON.parse(document.getElementById('dd-data').textContent || "[]");
+    var dvActiveId = null;
+    var dvCurrentFilter = 'all';
+
+    // =======================
+    // OPEN MEDICAL RECORD
+    // =======================
+    function dvOpenAddRecord(apptId, patientId, patientName) {
+        dvActiveId = apptId;
+
+        document.getElementById('mr-patient-sub').textContent = patientName;
+        document.getElementById('mr-appointment-id').value = apptId;
+        document.getElementById('mr-patient-id').value = patientId;
+
+        document.getElementById('mr-symptoms').value = '';
+        document.getElementById('mr-diagnosis').value = '';
+        document.getElementById('mr-treatment').value = '';
+        document.getElementById('mr-medication').value = '';
+        document.getElementById('mr-notes').value = '';
+
+        document.getElementById('dv-medrecord-modal').classList.add('open');
+    }
+
+    // =======================
+    // COLORS
+    // =======================
+    var COLORS = [
+        ['#3b82f6','#eff6ff'], ['#10b981','#ecfdf5'], ['#f59e0b','#fffbeb'],
+        ['#8b5cf6','#f5f3ff'], ['#ef4444','#fef2f2'], ['#f97316','#fff7ed']
+    ];
+
+    // =======================
+    // INIT DATE + INITIALS
+    // =======================
+    document.getElementById('dv-date').textContent =
+        new Date().toLocaleDateString('en-ZA', {
+            weekday:'long', year:'numeric', month:'long', day:'numeric'
+        });
+
+    var name = '@Model.DoctorFullName';
+    var parts = name.trim().split(' ');
+    document.getElementById('dv-initials').textContent =
+        (parts[0]?.[0] || '') + (parts[1]?.[0] || '');
+
+    // =======================
+    // SAFE STRING ESCAPE (IMPORTANT FIX)
+    // =======================
+    function escapeJs(str) {
+        return (str || '').replace(/'/g, "\\'").replace(/"/g, '\\"');
+    }
+
+    function initials(n) {
+        if (!n) return '?';
+        return n.split(' ').map(x => x[0]).join('').slice(0,2).toUpperCase();
+    }
+
+    function typeClass(t) {
+        var m = {
+            'Consultation':'t-Consultation',
+            'Follow-up':'t-Followup',
+            'Check-up':'t-Checkup',
+            'Procedure':'t-Procedure'
+        };
+        return m[t] || 't-Consultation';
+    }
+
+    // =======================
+    // RENDER TABLE
+    // =======================
+    function dvRender() {
+        var filtered = dvCurrentFilter === 'all'
+            ? appts
+            : appts.filter(a => a.status === dvCurrentFilter);
+
+        if (!filtered.length) {
+            document.getElementById('dv-list').innerHTML =
+                '<tr><td colspan="6"><div class="dv-empty">No appointments to show.</div></td></tr>';
+            dvStats();
+            return;
+        }
+
+        var html = '';
+
+        filtered.forEach((a, i) => {
+            var c = COLORS[i % COLORS.length];
+
+            var safeName = escapeJs(a.patientName);
+
+            var actions = `
+                <button class="dv-btn-confirm"
+                    onclick="dvOpenAddRecord(${a.id}, ${a.patientId}, '${safeName}')">
+                    Add Record
+                </button>
+            `;
+
+            if (a.status === 'Pending') {
+                actions += `
+                    <button class="dv-btn-confirm" onclick="dvOpenConfirm(${a.id})">Confirm</button>
+                    <button class="dv-btn-cancel" onclick="dvOpenCancel(${a.id})">Cancel</button>
+                `;
+            }
+
+            html += `<tr>
+                <td>
+                    <div class="dv-patient">
+                        <div class="dv-av" style="background:${c[1]};color:${c[0]}">
+                            ${initials(a.patientName)}
+                        </div>
+                        <div>
+                            <div class="dv-pname">${a.patientName}</div>
+                            <div class="dv-pdept">${a.department}</div>
+                        </div>
+                    </div>
+                </td>
+                <td><strong>${a.time}</strong></td>
+                <td><span class="dv-badge ${typeClass(a.type)}">${a.type}</span></td>
+                <td>${a.duration}</td>
+                <td><span class="dv-badge s-${a.status}">
+                    <span class="dv-badge-dot"></span>${a.status}
+                </span></td>
+                <td>${actions}</td>
+            </tr>`;
+        });
+
+        document.getElementById('dv-list').innerHTML = html;
+        dvStats();
+    }
+
+    // =======================
+    // STATS
+    // =======================
+    function dvStats() {
+        document.getElementById('s-total').textContent = appts.length;
+        document.getElementById('s-pending').textContent =
+            appts.filter(a => a.status === 'Pending').length;
+        document.getElementById('s-confirmed').textContent =
+            appts.filter(a => a.status === 'Confirmed').length;
+        document.getElementById('s-cancelled').textContent =
+            appts.filter(a => a.status === 'Cancelled').length;
+    }
+
+    // =======================
+    // FILTER
+    // =======================
+    function dvFilter(f, btn) {
+        dvCurrentFilter = f;
+        document.querySelectorAll('.dv-filter-btn')
+            .forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        dvRender();
+    }
+
+    // =======================
+    // MODALS OPEN
+    // =======================
+    function dvOpenConfirm(id) {
+        dvActiveId = id;
+        var a = appts.find(x => x.id === id);
+        if (!a) return;
+
+        document.getElementById('dv-confirm-sub').textContent =
+            `${a.patientName} · ${a.time} · ${a.type}`;
+
+        document.getElementById('dv-confirm-notes').value = '';
+        document.getElementById('dv-confirm-modal').classList.add('open');
+    }
+
+    function dvOpenCancel(id) {
+        dvActiveId = id;
+        var a = appts.find(x => x.id === id);
+        if (!a) return;
+
+        document.getElementById('dv-cancel-sub').textContent =
+            `${a.patientName} · ${a.time} · ${a.type}`;
+
+        document.getElementById('dv-cancel-reason').value = '';
+        document.getElementById('dv-cancel-modal').classList.add('open');
+    }
+
+    function dvCloseModals() {
+        document.querySelectorAll('.dv-overlay')
+            .forEach(o => o.classList.remove('open'));
+        dvActiveId = null;
+    }
+
+    // =======================
+    // 🔥 FIXED CONFIRM / CANCEL (THIS WAS MISSING)
+    // =======================
+    async function dvExecute(status) {
+        if (!dvActiveId) return;
+
+        var appt = appts.find(a => a.id === dvActiveId);
+        if (!appt) return;
+
+        var notes = status === 'Confirmed'
+            ? document.getElementById('dv-confirm-notes').value
+            : document.getElementById('dv-cancel-reason').value;
+
+        dvCloseModals();
+
+        try {
+            var token = document.querySelector('meta[name="RequestVerificationToken"]')?.content || '';
+
+            var res = await fetch(`/api/appointments/${appt.id}/status`, {
+                method: 'PATCH',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': token
+                },
+                body: JSON.stringify({ status: status, notes: notes })
+            });
+
+            if (!res.ok) throw new Error();
+
+            appt.status = status;
+            dvRender();
+
+            dvToast(
+                status === 'Confirmed'
+                    ? `✓ Confirmed ${appt.patientName}`
+                    : `✕ Cancelled ${appt.patientName}`,
+                status === 'Confirmed' ? 'ok' : 'err'
+            );
+
+        } catch (e) {
+            dvToast('Update failed. Please try again.', 'err');
+        }
+    }
+
+    // =======================
+    // TOAST
+    // =======================
+    function dvToast(msg, type) {
+        var old = document.querySelector('.dv-toast');
+        if (old) old.remove();
+
+        var t = document.createElement('div');
+        t.className = 'dv-toast ' + type;
+        t.textContent = msg;
+        document.body.appendChild(t);
+
+        setTimeout(() => {
+            t.classList.add('hide');
+            setTimeout(() => t.remove(), 300);
+        }, 3000);
+    }
+
+    // =======================
+    // GLOBAL EVENTS
+    // =======================
+    document.querySelectorAll('.dv-overlay').forEach(o => {
+        o.addEventListener('click', e => {
+            if (e.target === o) dvCloseModals();
+        });
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') dvCloseModals();
+    });
+
+    // INITIAL LOAD
+    dvRender();
+</script>
+}

@@ -1,0 +1,90 @@
+﻿@page "{id:int}"
+@model HospitalManagementSystem.Pages.Admin.ViewDoctorModel
+@{
+    ViewData["Title"] = "Doctor Profile";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <h2 class="fw-bold mb-4">Doctor Profile</h2>
+
+    @if (Model.Doctor == null)
+    {
+        <div class="alert alert-danger">
+            Doctor not found
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm p-4">
+
+            <!-- Row 1 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Name:</strong> @Model.Doctor.FullName
+                </div>
+                <div class="col-md-6">
+                    <strong>Specialty:</strong> @Model.Doctor.Specialty
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Experience:</strong> @Model.Doctor.Experience years
+                </div>
+                <div class="col-md-6">
+                    <strong>Department:</strong> @Model.Doctor.Department?.Name
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Status:</strong>
+                    @if (Model.Doctor.Status == "Available")
+                    {
+                        <span class="badge bg-success">@Model.Doctor.Status</span>
+                    }
+                    else if (Model.Doctor.Status == "On Duty")
+                    {
+                        <span class="badge bg-info">@Model.Doctor.Status</span>
+                    }
+                    else
+                    {
+                        <span class="badge bg-danger">@Model.Doctor.Status</span>
+                    }
+                </div>
+                <div class="col-md-6">
+                    <strong>Phone:</strong> @Model.Doctor.PhoneNumber
+                </div>
+            </div>
+
+            <!-- Row 4: Additional Fields -->
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Available Days:</strong> @Model.Doctor.AvailableDays
+                </div>
+                <div class="col-md-6">
+                    <strong>Available Time:</strong> @Model.Doctor.AvailableTime
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Room Number:</strong> @Model.Doctor.RoomNumber
+                </div>
+                <div class="col-md-6">
+                    <strong>Consultation Fee:</strong> @(Model.Doctor.ConsultationFee?.ToString("C") ?? "Not Set")
+                </div>
+            </div>
+
+            <a class="btn btn-secondary mt-3" asp-page="/Admin/Doctors">
+                <i class="bi bi-arrow-left"></i> Back to Doctors
+            </a>
+
+        </div>
+    }
+
+</div>

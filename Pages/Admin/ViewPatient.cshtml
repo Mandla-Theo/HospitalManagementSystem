@@ -1,0 +1,142 @@
+﻿@page "{id:int}"
+@model HospitalManagementSystem.Pages.Admin.ViewPatientModel
+@{
+    ViewData["Title"] = "View Patient";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <h2 class="fw-bold mb-4">Patient Details</h2>
+
+    @if (Model.Patient != null)
+    {
+        <div class="card p-4 shadow-sm mb-4">
+            <div class="row g-3">
+
+                <div class="col-md-6">
+                    <strong>Name:</strong> @Model.Patient.FullName
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Age:</strong> @Model.Patient.Age
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Gender:</strong> @Model.Patient.Gender
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Condition:</strong> @Model.Patient.Condition
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Room:</strong> @Model.Patient.Room
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Last Visit:</strong>
+                    @(Model.Patient.LastVisit?.ToString("yyyy-MM-dd") ?? "-")
+                </div>
+
+                <div class="col-md-6">
+                    <strong>Status:</strong>
+                    <span class="badge bg-primary">
+                        @Model.Patient.PatientStatus
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="mt-4">
+                <a asp-page="/Admin/EditPatient" asp-route-id="@Model.Patient.Id" class="btn btn-primary">
+                    Edit
+                </a>
+
+                <a asp-page="/Admin/Patients" class="btn btn-secondary">
+                    Back
+                </a>
+            </div>
+        </div>
+
+        <!-- ================= VITAL SIGNS ================= -->
+        <div class="card p-4 shadow-sm mb-4">
+
+            <h5 class="fw-bold mb-3">Vital Signs</h5>
+
+            <div class="row g-3">
+                <div class="col-md-3">
+                    <strong>Blood Pressure:</strong>
+                    <p>@(string.IsNullOrEmpty(Model.Patient.BloodPressure) ? "-" : Model.Patient.BloodPressure)</p>
+                </div>
+
+                <div class="col-md-3">
+                    <strong>Heart Rate (bpm):</strong>
+                    <p>@(Model.Patient.HeartRate.HasValue ? Model.Patient.HeartRate.ToString() : "-")</p>
+                </div>
+
+                <div class="col-md-3">
+                    <strong>Temperature (°C):</strong>
+                    <p>@(Model.Patient.Temperature.HasValue ? Model.Patient.Temperature.Value.ToString("F1") : "-")</p>
+                </div>
+
+                <div class="col-md-3">
+                    <strong>Oxygen Level (%):</strong>
+                    <p>@(Model.Patient.OxygenLevel.HasValue ? Model.Patient.OxygenLevel.ToString() : "-")</p>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- ================= MEDICAL RECORDS (TIMELINE) ================= -->
+        <div class="card p-4 shadow-sm mb-4">
+            <h5 class="fw-bold mb-3">Medical Records</h5>
+
+            @if (Model.MedicalRecords != null && Model.MedicalRecords.Count > 0)
+            {
+                <div class="list-group">
+                    @foreach (var r in Model.MedicalRecords)
+                    {
+                        <div class="list-group-item mb-3">
+                            <div class="d-flex justify-content-between">
+                                <div>
+                                    <strong>@(r.Doctor?.FullName ?? "Unknown Doctor")</strong>
+                                    <div class="text-muted small">@r.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                                </div>
+                                <div>
+                                    @if (User.IsInRole("Doctor") && r.Doctor?.UserId == Model.CurrentUserId)
+                                    {
+                                        <a asp-page="/DoctorPages/EditRecord" asp-route-id="@r.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="mt-2">
+                                <div><strong>Symptoms:</strong> @r.Symptoms</div>
+                                <div><strong>Diagnosis:</strong> @r.Diagnosis</div>
+                                <div><strong>Treatment Plan:</strong> @r.TreatmentPlan</div>
+                                <div><strong>Medication:</strong> @r.Medication</div>
+                                <div><strong>Doctor Notes:</strong> @r.DoctorNotes</div>
+                                @if (r.AppointmentId.HasValue)
+                                {
+                                    <div class="text-muted small mt-2">Linked to appointment #@r.AppointmentId</div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="text-muted">No medical records available for this patient.</div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-danger">
+            Patient not found.
+        </div>
+    }
+
+</div>

@@ -1,0 +1,56 @@
+﻿@page
+@model HospitalManagementSystem.Pages.Admin.Departments.IndexModel
+@{
+    ViewData["Title"] = "Departments";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container-fluid">
+
+    <h2 class="fw-bold mb-4">Departments</h2>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+
+            <table class="table table-hover">
+
+                <thead class="table-light">
+                    <tr>
+                        <th>Name</th>
+                        <th>HOD</th>
+                        <th>Doctors</th>
+                        <th>Patients</th>
+                        <th>ICU Beds</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    @foreach (var dept in Model.Departments)
+                    {
+                        <tr>
+                            <td>@dept.Name</td>
+                            <td>@dept.HOD</td>
+                            <td>@dept.DoctorCount</td>
+                            <td>@dept.PatientCount</td> <!-- Use PatientCount property -->
+                            <td>@dept.ICUBedsAvailable / @dept.ICUBedsTotal</td>
+
+                            <td>
+                                <a asp-page="./Details"
+                                       asp-route-departmentId="@dept.Id"
+                                       class="btn btn-primary btn-sm">
+                                    View
+                                </a>
+                            </td>
+                        </tr>
+                    }
+
+                </tbody>
+
+            </table>
+
+        </div>
+    </div>
+
+</div>

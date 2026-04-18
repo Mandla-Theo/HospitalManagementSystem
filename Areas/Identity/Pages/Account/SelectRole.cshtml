@@ -1,0 +1,76 @@
+﻿@page
+@{
+    ViewData["Title"] = "Select Role";
+}
+
+<div class="container mt-5">
+    <div class="text-center mb-5">
+        <i class="bi bi-hospital fs-1 text-primary"></i>
+        <h2 class="fw-bold">Welcome to SmartCare Hospital Management System</h2>
+        <p class="text-muted">Please select how you want to log in</p>
+    </div>
+
+    <div class="row g-4">
+
+        <!-- Administrator -->
+        <div class="col-md-3">
+            <div class="card shadow h-100 text-center p-3">
+                <i class="bi bi-people fs-1 text-primary"></i>
+                <h5 class="mt-3">Administrator</h5>
+                <p class="text-muted">Manage users, departments and analytics</p>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-role="Administrator"
+                   class="btn btn-primary w-100">
+                    Login as Administrator
+                </a>
+            </div>
+        </div>
+
+        <!-- Receptionist -->
+        <div class="col-md-3">
+            <div class="card shadow h-100 text-center p-3">
+                <i class="bi bi-calendar fs-1 text-success"></i>
+                <h5 class="mt-3">Receptionist</h5>
+                <p class="text-muted">Register patients and manage appointments</p>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-role="Receptionist"
+                   class="btn btn-success w-100">
+                    Login as Receptionist
+                </a>
+            </div>
+        </div>
+
+        <!-- Doctor -->
+        <div class="col-md-3">
+            <div class="card shadow h-100 text-center p-3">
+                <i class="bi bi-heart-pulse fs-1 text-danger"></i>
+                <h5 class="mt-3">Doctor</h5>
+                <p class="text-muted">View appointments and record consultations</p>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-role="Doctor"
+                   class="btn btn-danger w-100">
+                    Login as Doctor
+                </a>
+            </div>
+        </div>
+
+        <!-- Nurse -->
+        <div class="col-md-3">
+            <div class="card shadow h-100 text-center p-3">
+                <i class="bi bi-clipboard-pulse fs-1 text-warning"></i>
+                <h5 class="mt-3">Nurse</h5>
+                <p class="text-muted">Manage patient vitals and care</p>
+                <a asp-area="Identity"
+                   asp-page="/Account/Login"
+                   asp-route-role="Nurse"
+                   class="btn btn-warning w-100">
+                    Login as Nurse
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>

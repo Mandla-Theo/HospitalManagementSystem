@@ -1,0 +1,67 @@
+@page "{id:int}"
+@model HospitalManagementSystem.Pages.Admin.EditAppointmentModel
+@{
+    ViewData["Title"] = "Edit Appointment";
+    Layout = "/Pages/Shared/_AdminLayout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Edit Appointment</h2>
+
+    @if (!ModelState.IsValid)
+    {
+        <div class="alert alert-danger">
+            <div asp-validation-summary="All"></div>
+        </div>
+    }
+
+    <form method="post">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <label class="form-label">Patient</label>
+                <select asp-for="Appointment.PatientId" class="form-select">
+                    <option value="">Select Patient</option>
+                    @foreach (var p in Model.Patients)
+                    {
+                        <option value="@p.Id" selected="@(p.Id == Model.Appointment.PatientId ? "selected" : null)">@p.FullName</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Department</label>
+                <select asp-for="Appointment.DepartmentId" asp-items="Model.Departments" class="form-select">
+                    <option value="">Select Department</option>
+                </select>
+            </div>
+
+            <div class="col-md-6">
+                <label class="form-label">Doctor</label>
+                <select asp-for="Appointment.DoctorId" asp-items="Model.Doctors" class="form-select">
+                    <option value="">Select Doctor</option>
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Date</label>
+                <input asp-for="Appointment.AppointmentDate" class="form-control" type="date" />
+            </div>
+
+            <div class="col-md-3">
+                <label class="form-label">Time</label>
+                <input asp-for="Appointment.AppointmentTime" class="form-control" type="time" />
+            </div>
+
+            <div class="col-md-12">
+                <label class="form-label">Reason</label>
+                <textarea asp-for="Appointment.Reason" class="form-control" rows="3"></textarea>
+            </div>
+
+        </div>
+
+        <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+            <a asp-page="/Admin/Appointments" class="btn btn-secondary ms-2">Cancel</a>
+        </div>
+    </form>
+</div>
